@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swim Sync</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside>
+  <div class="panel nav">
+    <div class="brand">
+      <span>Swim Sync</span>
+      <button id="nav-help" class="help-btn" title="Controls help" aria-label="Controls help">?</button>
+    </div>
+    <button id="nav-device" class="row">
+      <span class="thumb icon">≋</span>
+      <span class="text"><b>On OpenSwim</b><small id="nav-device-sub"></small></span>
+    </button>
+  </div>
+  <div class="panel library">
+    <h2>Your Library</h2>
+    <form id="add">
+      <input id="link" placeholder="Paste a Spotify link" autocomplete="off" aria-label="Spotify link">
+      <button class="pill" type="submit">Add</button>
+    </form>
+    <div id="library"></div>
+  </div>
+  <div class="panel syncbox">
+    <div>
+      <b id="device-name"></b>
+      <div class="bar"><i id="device-bar"></i></div>
+      <small id="device-space"></small>
+    </div>
+    <button id="status" title="Show activity log"></button>
+    <label class="switch"><input type="checkbox" id="auto"><span class="track"></span>Sync automatically</label>
+    <div class="actions">
+      <button id="sync" class="pill"></button>
+      <button id="eject" class="pill ghost">Eject</button>
+    </div>
+  </div>
+</aside>
+<div class="panel stage">
+  <div id="busy" role="status" hidden><span class="spin"></span><b id="busy-label"></b><small id="busy-detail"></small></div>
+  <main id="main"></main>
+</div>
+<pre id="log" hidden></pre>
+<dialog id="confirm">
+  <h3></h3>
+  <p>Its downloaded songs are removed from this Mac. If it is on the player, the next sync removes it there too.</p>
+  <form method="dialog">
+    <button class="pill ghost" value="no">Cancel</button>
+    <button class="pill" value="yes">Delete</button>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv/
+.venv-spotdl/
+__pycache__/
+.pytest_cache/
+.DS_Store
+music/
+swim-sync.log

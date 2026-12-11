@@ -1,0 +1,10 @@
+#!/bin/bash
+# Starts Swim Sync in the background (if it isn't already running) and opens the page.
+DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+PORT="${SWIM_PORT:-8765}"
+URL="http://127.0.0.1:$PORT"
+if curl -s -o /dev/null --max-time 1 "$URL/api/state"; then
+  open "$URL"
+else
+  cd "$DIR" && nohup .venv/bin/python app.py >"$DIR/swim-sync.log" 2>&1 &
+fi
