@@ -227,7 +227,7 @@ async def sync():
 @app.post("/api/eject", dependencies=[Depends(from_page)])
 async def eject():
     async def work():
-        await asyncio.to_thread(core.eject)
+        await asyncio.to_thread(core.eject, log)
         log("Ejected. Safe to unplug.")
     return start("Ejecting", work)
 

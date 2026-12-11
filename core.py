@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import unicodedata
 from pathlib import Path
 
@@ -308,13 +309,23 @@ def sync(log, on_key=lambda key: None):
     log("Sync finished.")
 
 
-def eject():
+def eject(log=lambda message: None, wait=30):
+    """Eject the player. Returns only once macOS no longer lists it, so it is really safe to unplug."""
     if not connected():
         raise SwimError("OpenSwim is not connected.")
+    log("Finishing writes…")
     os.sync()
+    log("Ejecting…")
     result = subprocess.run(["diskutil", "eject", str(DEVICE)], capture_output=True, text=True)
     if result.returncode != 0:
         raise SwimError(result.stderr.strip() or result.stdout.strip() or "Eject failed")
+    if "SWIM_DEVICE" in os.environ:  # test folders never disappear
+        return
+    deadline = time.monotonic() + wait
+    while connected():
+        if time.monotonic() > deadline:
+            raise SwimError("The OpenSwim is still in use. Close anything using it and try again.")
+        time.sleep(0.25)
 
 
 # ---------------------------------------------------------------- what is on the player
