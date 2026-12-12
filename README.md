@@ -43,7 +43,7 @@ In Finder, open the `swim-sync` folder and double-click **Swim Sync** (`Swim Syn
 
 - The first time, macOS may ask you to confirm opening it. Choose **Open**. If it is blocked, right-click the app, choose **Open**, then **Open** again.
 - Tip: drag **Swim Sync** to your Dock for quick access.
-- Prefer a Terminal window? Run `./run.command` from the `swim-sync` folder instead. Closing that window stops the app.
+- Prefer a Terminal window? Run `./run.command` from the `swim-sync` folder instead. Closing that window stops the app right away.
 
 ## Use it
 1. **Plug in the OpenSwim.** It should appear in Finder as `OpenSwim`. Swim Sync shows it in the bottom of the left sidebar.
@@ -58,7 +58,9 @@ Other things you can do:
 - Shuffle and folder switching are done with the player's own buttons.
 
 ## Stop the app
-Run this in Terminal:
+Close the Swim Sync page. The app quits by itself about 3 minutes later, after any download or sync has finished. To open it again, double-click **Swim Sync**.
+
+To stop it right away, run this in Terminal:
 ```
 pkill -f "swim-sync/.venv/bin/python app.py"
 ```

@@ -119,3 +119,16 @@ def test_the_page_is_told_which_playlist_a_sync_is_working_on(client, monkeypatc
         time.sleep(0.05)
     assert during["busy"] and during["working"] == ["playlist-a"]
     assert state(client)["job"]["working"] == []
+
+
+def test_quits_only_after_the_page_is_gone(monkeypatch):
+    import app
+    monkeypatch.setitem(app.idle_exit, "enabled", True)
+    monkeypatch.setitem(app.idle_exit, "seen", 1000.0)
+    assert not app.should_quit(1000.0 + app.IDLE_SECONDS)
+    assert app.should_quit(1001.0 + app.IDLE_SECONDS)
+
+    monkeypatch.setattr(app, "busy", lambda: True)
+    assert not app.should_quit(5000.0)  # never mid-task
+    monkeypatch.setattr(app, "busy", lambda: False)
+    assert not app.should_quit(5001.0)  # and the wait starts over afterwards

@@ -3,6 +3,7 @@
 import asyncio
 import os
 import shutil
+import signal
 import threading
 import time
 import webbrowser
@@ -23,6 +24,17 @@ PORT = int(os.environ.get("SWIM_PORT", "8765"))
 
 SETTLE_SECONDS = 5  # wait this long after the last change, so several clicks become one sync
 auto = {"signature": None, "since": 0.0, "failed": None}
+
+# Quit when no page has asked for anything this long. Browsers slow hidden tabs to
+# about one request a minute, so keep this well above that.
+IDLE_SECONDS = 180
+idle_exit = {"enabled": False, "seen": 0.0}  # enabled only when run as a program
+
+
+def should_quit(now):
+    if busy():
+        idle_exit["seen"] = now  # the full wait starts again after a task finishes
+    return idle_exit["enabled"] and now - idle_exit["seen"] > IDLE_SECONDS
 
 
 async def auto_tick():
@@ -56,6 +68,8 @@ async def lifespan(_):
                 await auto_tick()
             except Exception as error:  # a hiccup (such as unplugging) must not stop the loop
                 log(f"Auto-sync check failed: {error!r}")
+            if should_quit(time.monotonic()):
+                signal.raise_signal(signal.SIGTERM)  # uvicorn shuts down cleanly
     task = asyncio.create_task(loop())
     yield
     task.cancel()
@@ -65,6 +79,12 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
 # Only answer to local names, so another website cannot reach the app by DNS tricks.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.middleware("http")
+async def note_activity(request, call_next):
+    idle_exit["seen"] = time.monotonic()
+    return await call_next(request)
 
 lines: list[str] = []
 job = {"task": None, "label": "", "error": "", "id": 0, "working": []}
@@ -235,4 +255,5 @@ async def eject():
 if __name__ == "__main__":
     if not os.environ.get("SWIM_NO_BROWSER"):
         threading.Timer(1.0, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    idle_exit.update(enabled=True, seen=time.monotonic())
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
